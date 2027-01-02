@@ -1,12 +1,13 @@
-# Custom Suricata detection rules — SOC Detection Lab
+# Custom Suricata detection rules: SOC Detection Lab
 # Author: Dennis
-# Deployed on both the LAN and VULNHUB Suricata instances (pfSense / Suricata, IDS mode)
+# Deployed on both the LAN and VULNHUB Suricata instances (Suricata package on pfSense)
 # SID range 1000001–1000006 (local rules space)
 #
 # Coverage: nmap scan variants (SYN/FIN/XMAS/NULL), ICMP ping sweep, SSH brute-force.
-# $HOME_NET resolves per-interface to that interface's subnet, so these fire on
-# traffic directed INTO the protected network (i.e. scans against lab hosts/targets).
-# Verified live: SID 1000001 fired on the first nmap scan of the DC-1 target (Phase 10/11).
+# $HOME_NET covers every lab subnet (pfSense default), so these fire on scans
+# aimed at any lab host, not only the sensor's own subnet.
+# Verified live: SID 1000001 fired on both sensors on both nmap scans of DC-1 (Phase 10 and 11).
+# SIDs 1000002–1000006 have not yet been tested against the traffic they target.
 
 alert tcp any any -> $HOME_NET any (msg:"LOCAL Nmap SYN Scan Detected"; flags:S; threshold:type both,track by_src,count 20,seconds 5; classtype:attempted-recon; sid:1000001; rev:1;)
 alert tcp any any -> $HOME_NET any (msg:"LOCAL Nmap FIN Scan Detected"; flags:F; threshold:type both,track by_src,count 10,seconds 5; classtype:attempted-recon; sid:1000002; rev:1;)
